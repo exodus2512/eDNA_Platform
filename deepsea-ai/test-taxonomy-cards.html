@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taxonomy Cards Demo</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .demo-tree { border: 1px solid #ccc; padding: 20px; margin: 20px 0; }
+        .node { 
+            display: inline-block; 
+            margin: 10px; 
+            padding: 8px 12px; 
+            background: #e3f2fd; 
+            border-radius: 4px; 
+            cursor: pointer;
+            border: 2px solid #2196f3;
+        }
+        .node:hover { background: #bbdefb; }
+        .taxonomy-card {
+            position: absolute;
+            background: white;
+            border: 2px solid #333;
+            border-radius: 8px;
+            padding: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            max-width: 300px;
+            z-index: 1000;
+            display: none;
+        }
+        .taxonomy-card.visible { display: block; }
+        .card-header { font-weight: bold; margin-bottom: 8px; display: flex; justify-content: space-between; }
+        .close-btn { cursor: pointer; color: #666; }
+        .close-btn:hover { color: #000; }
+        .taxonomy-row { display: flex; justify-content: space-between; margin: 4px 0; font-size: 12px; }
+        .taxonomy-label { font-weight: 500; color: #666; }
+        .abundance-row { border-top: 1px solid #eee; padding-top: 4px; margin-top: 8px; }
+        .abundance-label { color: #2196f3; font-weight: 500; }
+        .confidence-label { color: #4caf50; font-weight: 500; }
+    </style>
+</head>
+<body>
+    <h1>DeepSea AI - Taxonomy Cards Demo</h1>
+    <p>This demonstrates the new taxonomy card functionality for phylogenetic tree nodes.</p>
+    
+    <div class="demo-tree">
+        <h3>Simulated Phylogenetic Tree Nodes</h3>
+        <p>Hover over or click the nodes below to see taxonomy cards:</p>
+        
+        <div class="node" data-taxonomy='{"kingdom":"Animalia","phylum":"Arthropoda","class":"Crustacea","family":"Mysidae","genus":"Mysis","species":"Mysis relicta","abundance":45,"confidence":0.89}'>
+            Mysis relicta
+        </div>
+        
+        <div class="node" data-taxonomy='{"kingdom":"Animalia","phylum":"Arthropoda","class":"Crustacea","family":"Amphipoda","genus":"Gammarus","species":"Gammarus lacustris","abundance":23,"confidence":0.76}'>
+            Gammarus lacustris
+        </div>
+        
+        <div class="node" data-taxonomy='{"kingdom":"Animalia","phylum":"Arthropoda","class":"Crustacea","family":"Copepoda","genus":"Cyclops","species":"Cyclops vernalis","abundance":67,"confidence":0.92}'>
+            Cyclops vernalis
+        </div>
+        
+        <div class="node" data-taxonomy='{"kingdom":"Animalia","phylum":"Cnidaria","class":"Anthozoa","family":"Actiniidae","genus":"Actinia","species":"Actinia equina","abundance":12,"confidence":0.68}'>
+            Actinia equina
+        </div>
+    </div>
+    
+    <div id="taxonomyCard" class="taxonomy-card">
+        <div class="card-header">
+            <span>Taxonomy Details</span>
+            <span class="close-btn" onclick="closeTaxonomyCard()">×</span>
+        </div>
+        <div id="taxonomyContent"></div>
+    </div>
+    
+    <div style="margin-top: 40px; padding: 20px; background: #f5f5f5; border-radius: 8px;">
+        <h3>Implementation Summary</h3>
+        <ul>
+            <li>✅ <strong>TaxonomyCard Component</strong> - Displays hierarchical taxonomy data</li>
+            <li>✅ <strong>Enhanced PhylogeneticTree</strong> - Added hover/click handlers</li>
+            <li>✅ <strong>Backend API Enhancement</strong> - Serves taxonomy data with tree nodes</li>
+            <li>✅ <strong>Preserved Existing Features</strong> - All current functionality intact</li>
+        </ul>
+        
+        <h4>Features:</h4>
+        <ul>
+            <li>Hover to show taxonomy card</li>
+            <li>Click to pin taxonomy card</li>
+            <li>Displays full taxonomic hierarchy (Kingdom → Species)</li>
+            <li>Shows abundance and confidence data</li>
+            <li>Responsive positioning</li>
+            <li>Clean, professional styling</li>
+        </ul>
+    </div>
+
+    <script>
+        const taxonomyCard = document.getElementById('taxonomyCard');
+        const taxonomyContent = document.getElementById('taxonomyContent');
+        let cardTimeout;
+        
+        function showTaxonomyCard(data, x, y) {
+            clearTimeout(cardTimeout);
+            
+            let content = '';
+            if (data.kingdom) content += `<div class="taxonomy-row"><span class="taxonomy-label">Kingdom:</span><span>${data.kingdom}</span></div>`;
+            if (data.phylum) content += `<div class="taxonomy-row"><span class="taxonomy-label">Phylum:</span><span>${data.phylum}</span></div>`;
+            if (data.class) content += `<div class="taxonomy-row"><span class="taxonomy-label">Class:</span><span>${data.class}</span></div>`;
+            if (data.family) content += `<div class="taxonomy-row"><span class="taxonomy-label">Family:</span><span>${data.family}</span></div>`;
+            if (data.genus) content += `<div class="taxonomy-row"><span class="taxonomy-label">Genus:</span><span>${data.genus}</span></div>`;
+            if (data.species) content += `<div class="taxonomy-row"><span class="taxonomy-label">Species:</span><span>${data.species}</span></div>`;
+            
+            if (data.abundance !== undefined) {
+                content += `<div class="taxonomy-row abundance-row"><span class="abundance-label">Abundance:</span><span><strong>${data.abundance}</strong></span></div>`;
+            }
+            if (data.confidence !== undefined) {
+                content += `<div class="taxonomy-row"><span class="confidence-label">Confidence:</span><span><strong>${(data.confidence * 100).toFixed(1)}%</strong></span></div>`;
+            }
+            
+            taxonomyContent.innerHTML = content;
+            taxonomyCard.style.left = (x + 10) + 'px';
+            taxonomyCard.style.top = (y - 10) + 'px';
+            taxonomyCard.classList.add('visible');
+        }
+        
+        function closeTaxonomyCard() {
+            taxonomyCard.classList.remove('visible');
+        }
+        
+        function delayedClose() {
+            cardTimeout = setTimeout(closeTaxonomyCard, 300);
+        }
+        
+        // Add event listeners to nodes
+        document.querySelectorAll('.node').forEach(node => {
+            node.addEventListener('mouseenter', (e) => {
+                const data = JSON.parse(e.target.getAttribute('data-taxonomy'));
+                const rect = e.target.getBoundingClientRect();
+                showTaxonomyCard(data, rect.right, rect.top);
+            });
+            
+            node.addEventListener('mouseleave', delayedClose);
+            
+            node.addEventListener('click', (e) => {
+                const data = JSON.parse(e.target.getAttribute('data-taxonomy'));
+                const rect = e.target.getBoundingClientRect();
+                showTaxonomyCard(data, rect.right, rect.top);
+            });
+        });
+        
+        // Keep card open when hovering over it
+        taxonomyCard.addEventListener('mouseenter', () => clearTimeout(cardTimeout));
+        taxonomyCard.addEventListener('mouseleave', delayedClose);
+    </script>
+</body>
+</html>

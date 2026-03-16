@@ -1,0 +1,63 @@
+# Dependencies
+node_modules/
+
+# Python environments and caches
+env/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+
+# Logs and local runtime files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Build outputs
+dist/
+frontend/dist/
+backend/dist/
+
+# Tool/cache dirs
+.cache/
+.local/
+.pytest_cache/
+.mypy_cache/
+
+# Generated data/artifacts
+data/processed/
+data/reference/
+backend/data/processed/
+backend/data/raw/
+pipeline/data/processed/
+pipeline/data/raw/
+models/
+*.npy
+*.tsv
+
+# Nested project artifacts (deepsea-ai folder)
+deepsea-ai/node_modules/
+deepsea-ai/env/
+deepsea-ai/.venv/
+deepsea-ai/backend/data/processed/
+deepsea-ai/backend/data/raw/
+deepsea-ai/pipeline/data/processed/
+deepsea-ai/pipeline/data/raw/
+deepsea-ai/pipeline/data/reference/
+deepsea-ai/models/
+deepsea-ai/.env
+deepsea-ai/.env.*
+!deepsea-ai/.env.example
+
+# OS/editor junk
+.DS_Store
+Thumbs.db
